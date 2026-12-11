@@ -1,10 +1,10 @@
 // Shared helpers for Tim Muse web API functions.
 // Secrets live ONLY in Vercel environment variables:
-//   SUPABASE_URL, SUPABASE_ANON_KEY, APP_PIN, SESSION_SECRET
+//   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, APP_PIN, SESSION_SECRET
 const crypto = require('crypto');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
+const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const APP_PIN = process.env.APP_PIN;
 const SESSION_SECRET = process.env.SESSION_SECRET;
 
@@ -23,7 +23,7 @@ function isAuthed(req) {
 }
 
 function requireAuth(req, res) {
-  if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !APP_PIN || !SESSION_SECRET) {
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !APP_PIN || !SESSION_SECRET) {
     res.status(500).json({ ok: false, error: 'Server belum dikonfigurasi.' });
     return false;
   }
@@ -38,8 +38,8 @@ async function supa(path, options = {}) {
   const res = await fetch(SUPABASE_URL + path, {
     ...options,
     headers: {
-      apikey: SUPABASE_ANON_KEY,
-      Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
+      apikey: SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: 'Bearer ' + SUPABASE_SERVICE_ROLE_KEY,
       'Content-Type': 'application/json',
       ...(options.headers || {}),
     },
