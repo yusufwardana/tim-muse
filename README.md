@@ -26,7 +26,7 @@ Tim Muse, dengan URL sendiri.
 | Nama | Isi |
 |---|---|
 | `SUPABASE_URL` | URL API proyek Supabase muse-hub |
-| `SUPABASE_SERVICE_ROLE_KEY` | service_role key proyek tersebut (server saja, jangan ke browser) |
+| `SUPABASE_ANON_KEY` | anon key proyek tersebut |
 | `APP_PIN` | PIN login Founder |
 | `SESSION_SECRET` | string acak untuk menandatangani cookie sesi |
 

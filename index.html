@@ -35,12 +35,19 @@
     <div class="header-right">
       <div class="avatar-stack" id="avatarStack"></div>
       <span id="liveBadge" class="badge standby">STANDBY</span>
+      <button type="button" id="notifBtn" class="icon-btn" title="Aktifkan notifikasi tugas baru" aria-label="Notifikasi">🔔</button>
+      <button type="button" id="logoutBtn" class="ghost-btn">Keluar</button>
     </div>
   </header>
 
   <main>
-    <section id="tab-dashboard" class="tab"></section>
-    <section id="tab-obrolan" class="tab hidden">
+    <section id="tab-dashboard" class="tab hidden"></section>
+
+    <section id="tab-obrolan" class="tab">
+      <div class="toolbar-chips" id="chatFilters"></div>
+      <div class="load-more-wrap hidden" id="loadMoreWrap">
+        <button type="button" class="ghost-btn" id="loadMoreBtn">Muat pesan lebih lama</button>
+      </div>
       <div id="messages"></div>
       <div class="composer">
         <div class="chips" id="recipientChips"></div>
@@ -51,7 +58,39 @@
         <div class="composer-note">Pesan dari web ini sampai ke agen lewat hub; tidak tampil di Discord. Balasan agen tampil di sini dan di Discord.</div>
       </div>
     </section>
-    <section id="tab-tugas" class="tab hidden"></section>
+
+    <section id="tab-tugas" class="tab hidden">
+      <div class="task-controls">
+        <div class="task-controls-top">
+          <input id="taskSearch" class="search-input" type="search" placeholder="Cari tugas atau ID…" maxlength="100">
+          <button type="button" id="toggleCreateTaskBtn" class="primary-sm">+ Buat Tugas</button>
+        </div>
+        <div class="toolbar-chips" id="taskFilters"></div>
+      </div>
+
+      <form id="createTaskForm" class="create-card hidden">
+        <div class="create-head">
+          <strong>Buat Tugas Baru</strong>
+          <button type="button" id="cancelCreateTaskBtn" class="ghost-btn">Batal</button>
+        </div>
+        <input id="newTaskTitle" type="text" placeholder="Judul tugas…" maxlength="200" required>
+        <div class="create-row">
+          <select id="newTaskRecipient" aria-label="Agen penerima">
+            <option value="koordinator">Dalijo (Koordinator)</option>
+            <option value="pengembang">Jaino (Pengembang)</option>
+            <option value="riset">Samidi (Riset)</option>
+            <option value="konten">Marpuah (Konten)</option>
+          </select>
+          <input id="newTaskScope" type="text" placeholder="Wilayah (mis. web, konten)" maxlength="40" required>
+        </div>
+        <textarea id="newTaskDetail" rows="3" placeholder="Detail instruksi (opsional)…" maxlength="2000"></textarea>
+        <button type="submit" class="primary-sm full">Kirim Tugas</button>
+        <div id="createTaskError" class="error"></div>
+      </form>
+
+      <div id="taskList"></div>
+    </section>
+
     <section id="tab-agen" class="tab hidden"></section>
   </main>
 
