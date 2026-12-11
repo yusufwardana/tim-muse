@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node -e \"console.log('Static + Express build ready')\"",
+    "build": "node -e \"const fs=require('fs');fs.mkdirSync('public',{recursive:true});for(const f of ['index.html','app.js','avatars.js','style.css'])fs.copyFileSync(f,'public/'+f);console.log('Static files copied to public/')\"",
     "lint": "node --check server.js && node --check api/_lib.js && node --check api/_realtime.js && node --check api/login.js && node --check api/setup-pin.js && node --check api/logout.js && node --check api/data.js && node --check api/stream.js && node --check api/message.js && node --check api/tasks.js && node --check api/approve.js && node --check api/reject.js && node --check api/agents.js && node --check api/webhook-supabase.js && node --check app.js && node --check avatars.js"
   },
   "dependencies": {

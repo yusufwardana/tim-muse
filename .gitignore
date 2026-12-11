@@ -8,6 +8,7 @@ node_modules/
 
 # Build & deploy output
 dist/
+public/
 build/
 coverage/
 .vercel/
