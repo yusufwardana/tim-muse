@@ -245,7 +245,7 @@
     }).then(function (res) { return res.json(); }).then(function (data) {
       if (!data.ok) { $('loginError').textContent = data.error || 'PIN salah.'; return; }
       $('pinInput').value = '';
-      loadData();
+      loadData().then(function () { if (window.__startStream) window.__startStream(); });
     }).catch(function () { $('loginError').textContent = 'Gagal menghubungi server.'; });
   });
 
@@ -292,6 +292,25 @@
     return '<img src="' + window.AVATARS[id] + '" alt="">';
   }).join('');
 
-  loadData().catch(function () { /* login screen already shown on 401 */ });
-  setInterval(function () { if (state.loaded) loadData().catch(function () {}); }, 15000);
+  // Streaming: server pushes Supabase Realtime changes over SSE;
+  // each change triggers a data refetch. EventSource reconnects itself
+  // when the server closes the stream (~55s). Polling stays as fallback.
+  var streamStarted = false;
+  function startStream() {
+    if (streamStarted || !window.EventSource) return;
+    streamStarted = true;
+    var es = new EventSource('/api/stream');
+    var pending = null;
+    es.addEventListener('change', function () {
+      if (pending) return;
+      pending = setTimeout(function () {
+        pending = null;
+        if (state.loaded) loadData().catch(function () {});
+      }, 300);
+    });
+  }
+
+  window.__startStream = startStream;
+  loadData().then(startStream).catch(function () { /* login screen already shown on 401 */ });
+  setInterval(function () { if (state.loaded) loadData().catch(function () {}); }, 30000);
 })();

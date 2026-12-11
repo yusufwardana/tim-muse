@@ -58,4 +58,4 @@ async function supa(path, options = {}) {
   return data;
 }
 
-module.exports = { APP_PIN, sessionToken, requireAuth, supa, crypto };
+module.exports = { APP_PIN, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, sessionToken, requireAuth, supa, crypto };
