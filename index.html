@@ -28,14 +28,15 @@
     <div class="header-left">
       <span class="hash">#</span>
       <div>
-        <div class="channel">tim-muse</div>
-        <div class="channel-sub">Dalijo · Jaino · Samidi · Marpuah</div>
+        <div class="channel">ops-hub</div>
+        <div class="channel-sub">Hub Operasional · Dalijo · Jaino · Samidi · Marpuah</div>
       </div>
     </div>
     <div class="header-right">
       <div class="avatar-stack" id="avatarStack"></div>
       <span id="liveBadge" class="badge standby">STANDBY</span>
       <button type="button" id="notifBtn" class="icon-btn" title="Aktifkan notifikasi tugas baru" aria-label="Notifikasi">🔔</button>
+      <button type="button" id="settingsBtn" class="icon-btn" title="Pengaturan" aria-label="Pengaturan">⚙️</button>
       <button type="button" id="logoutBtn" class="ghost-btn">Keluar</button>
     </div>
   </header>
@@ -106,6 +107,56 @@
   <div class="modal-card">
     <button class="modal-close" id="taskModalClose" aria-label="Tutup">✕</button>
     <div id="taskModalBody"></div>
+  </div>
+</div>
+
+<div id="settingsModal" class="modal hidden">
+  <div class="modal-card">
+    <button class="modal-close" id="settingsModalClose" aria-label="Tutup">✕</button>
+    <h3>Pengaturan Hub</h3>
+    <form id="settingsForm" class="settings-form">
+      <label class="settings-field">
+        <span>Nama Channel</span>
+        <input id="setChannelName" type="text" maxlength="40" placeholder="ops-hub" required>
+      </label>
+      <label class="settings-field">
+        <span>Deskripsi Channel</span>
+        <input id="setChannelSub" type="text" maxlength="80" placeholder="Hub Operasional · Dalijo · Jaino · Samidi · Marpuah">
+      </label>
+      <div class="create-row">
+        <label class="settings-field">
+          <span>Tab Awal</span>
+          <select id="setDefaultTab">
+            <option value="obrolan">Obrolan</option>
+            <option value="dashboard">Dashboard</option>
+            <option value="tugas">Tugas</option>
+            <option value="agen">Agen</option>
+          </select>
+        </label>
+        <label class="settings-field">
+          <span>Interval Sinkronisasi</span>
+          <select id="setPollSeconds">
+            <option value="10">10 detik</option>
+            <option value="15">15 detik</option>
+            <option value="30">30 detik</option>
+            <option value="60">60 detik</option>
+          </select>
+        </label>
+      </div>
+      <label class="settings-check">
+        <input id="setShowPulse" type="checkbox">
+        <span>Tampilkan indikator pulsa hijau di nama channel</span>
+      </label>
+      <label class="settings-check">
+        <input id="setNotifEnabled" type="checkbox">
+        <span>Notifikasi browser saat ada tugas menunggu persetujuan</span>
+      </label>
+      <div class="settings-actions">
+        <button type="submit" class="primary-sm">Simpan Pengaturan</button>
+        <button type="button" id="resetSettingsBtn" class="ghost-btn">Reset Default</button>
+      </div>
+      <div id="settingsStatus" class="settings-status"></div>
+    </form>
   </div>
 </div>
 

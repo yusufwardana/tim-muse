@@ -48,7 +48,32 @@ header {
 }
 .header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .hash { font-size: 22px; color: var(--muted); font-weight: 700; }
-.channel { font-weight: 700; font-size: 17px; }
+.channel {
+  font-weight: 700; font-size: 16px; display: inline-flex; align-items: center; gap: 7px;
+  padding: 2px 10px 2px 8px; border-radius: 8px;
+  border: 1px solid rgba(88, 101, 242, 0.35);
+  background: linear-gradient(120deg, rgba(88, 101, 242, 0.24), rgba(35, 165, 90, 0.18), rgba(0, 168, 252, 0.24));
+  background-size: 200% 200%;
+  animation: channelGradient 6s ease infinite;
+  transition: background-position 0.35s ease, border-color 0.35s ease;
+}
+.channel:hover { border-color: rgba(35, 165, 90, 0.55); background-position: 100% 50%; }
+.channel::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  background: var(--green); box-shadow: 0 0 0 0 rgba(35, 165, 90, 0.7);
+  animation: channelPulse 2s infinite;
+}
+.channel.no-pulse::before { display: none; }
+@keyframes channelGradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes channelPulse {
+  0% { box-shadow: 0 0 0 0 rgba(35, 165, 90, 0.7); }
+  70% { box-shadow: 0 0 0 6px rgba(35, 165, 90, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(35, 165, 90, 0); }
+}
 .channel-sub { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .avatar-stack { display: flex; }
@@ -263,3 +288,18 @@ h2.section { font-size: 15px; margin: 20px 0 10px; color: var(--muted); text-tra
 .modal-card a { color: #8ea1ff; word-break: break-all; }
 .history-item { border-left: 2px solid var(--line); padding: 4px 0 4px 12px; margin: 8px 0; color: var(--muted); font-size: 13.5px; }
 .empty { color: var(--muted); text-align: center; padding: 36px 0; }
+
+/* Settings */
+.settings-form { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.settings-field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--muted); }
+.settings-field input, .settings-field select {
+  width: 100%; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--panel2); color: var(--text); font-size: 14px;
+}
+.settings-check {
+  display: flex; align-items: center; gap: 9px; font-size: 13.5px; color: var(--text); cursor: pointer;
+}
+.settings-check input { width: 16px; height: 16px; accent-color: var(--accent); }
+.settings-actions { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+.settings-actions .primary-sm { flex: 1; }
+.settings-status { font-size: 13px; color: #86efac; min-height: 18px; }

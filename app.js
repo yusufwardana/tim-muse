@@ -8,6 +8,15 @@
     '421913677302726658': 'Founder'
   };
   var AGENT_ORDER = ['koordinator', 'pengembang', 'riset', 'konten'];
+  var SETTINGS_KEY = 'ops_hub_settings';
+  var DEFAULT_SETTINGS = {
+    channelName: 'ops-hub',
+    channelSub: 'Hub Operasional · Dalijo · Jaino · Samidi · Marpuah',
+    defaultTab: 'obrolan',
+    pollSeconds: 15,
+    showPulse: true,
+    notifEnabled: false
+  };
   var state = {
     agents: {},
     messages: [],
@@ -25,7 +34,9 @@
     needsSetup: false,
     notifEnabled: false,
     knownWaitingIds: {},
-    stream: null
+    stream: null,
+    pollTimer: null,
+    settings: Object.assign({}, DEFAULT_SETTINGS)
   };
 
   function $(id) { return document.getElementById(id); }
@@ -89,6 +100,76 @@
     });
     if (tabName === 'obrolan') window.scrollTo(0, document.body.scrollHeight);
     else window.scrollTo(0, 0);
+  }
+
+  function loadSettings() {
+    var s = Object.assign({}, DEFAULT_SETTINGS);
+    try {
+      var raw = localStorage.getItem(SETTINGS_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if (typeof parsed.channelName === 'string' && parsed.channelName.trim()) {
+            s.channelName = parsed.channelName.trim().slice(0, 40);
+          }
+          if (typeof parsed.channelSub === 'string') {
+            s.channelSub = parsed.channelSub.trim().slice(0, 80);
+          }
+          if (['obrolan', 'dashboard', 'tugas', 'agen'].indexOf(parsed.defaultTab) >= 0) {
+            s.defaultTab = parsed.defaultTab;
+          }
+          if ([10, 15, 30, 60].indexOf(Number(parsed.pollSeconds)) >= 0) {
+            s.pollSeconds = Number(parsed.pollSeconds);
+          }
+          if (typeof parsed.showPulse === 'boolean') s.showPulse = parsed.showPulse;
+          if (typeof parsed.notifEnabled === 'boolean') s.notifEnabled = parsed.notifEnabled;
+        }
+      }
+    } catch (_) {}
+    state.settings = s;
+    state.notifEnabled = s.notifEnabled;
+  }
+
+  function saveSettings(next) {
+    state.settings = Object.assign({}, DEFAULT_SETTINGS, next);
+    state.notifEnabled = state.settings.notifEnabled;
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+    } catch (_) {}
+    applySettings();
+    restartPolling();
+  }
+
+  function applySettings() {
+    var chEl = document.querySelector('header .channel');
+    var subEl = document.querySelector('header .channel-sub');
+    if (chEl) {
+      chEl.textContent = state.settings.channelName || DEFAULT_SETTINGS.channelName;
+      chEl.classList.toggle('no-pulse', !state.settings.showPulse);
+    }
+    if (subEl) {
+      subEl.textContent = state.settings.channelSub;
+    }
+    updateNotifBtn();
+  }
+
+  function restartPolling() {
+    if (state.pollTimer) clearInterval(state.pollTimer);
+    var ms = (state.settings.pollSeconds || 15) * 1000;
+    state.pollTimer = setInterval(function () {
+      if (state.loaded && !state.loading) loadData().catch(function () {});
+    }, ms);
+  }
+
+  function openSettingsModal() {
+    $('setChannelName').value = state.settings.channelName;
+    $('setChannelSub').value = state.settings.channelSub;
+    $('setDefaultTab').value = state.settings.defaultTab;
+    $('setPollSeconds').value = String(state.settings.pollSeconds);
+    $('setShowPulse').checked = Boolean(state.settings.showPulse);
+    $('setNotifEnabled').checked = Boolean(state.notifEnabled);
+    $('settingsStatus').textContent = '';
+    $('settingsModal').classList.remove('hidden');
   }
 
   // ---------- notifications ----------
@@ -506,6 +587,7 @@
         state.messages = data.messages;
         state.hasMoreMessages = Boolean(data.has_more);
       }
+      var isFirstLoad = !state.loaded;
       notifyWaitingTasks(data.tasks);
       state.tasks = data.tasks;
       $('app').classList.remove('hidden');
@@ -514,6 +596,9 @@
       renderAll();
       updateNotifBtn();
       state.loaded = true;
+      if (isFirstLoad && state.settings.defaultTab && state.settings.defaultTab !== state.tab) {
+        switchTab(state.settings.defaultTab);
+      }
       connectStream();
       return true;
     }).finally(function () {
@@ -561,6 +646,7 @@
     }
     if (errorMsg) $('loginError').textContent = errorMsg;
     $('taskModal').classList.add('hidden');
+    if ($('settingsModal')) $('settingsModal').classList.add('hidden');
     $('app').classList.add('hidden');
     $('login').classList.remove('hidden');
     $('loginAvatars').innerHTML = AGENT_ORDER.map(function (id) {
@@ -689,19 +775,59 @@
   $('notifBtn').addEventListener('click', function () {
     if (!('Notification' in window)) return;
     if (state.notifEnabled) {
-      state.notifEnabled = false;
-      updateNotifBtn();
+      saveSettings(Object.assign({}, state.settings, { notifEnabled: false }));
       return;
     }
     if (Notification.permission === 'granted') {
-      state.notifEnabled = true;
-      updateNotifBtn();
+      saveSettings(Object.assign({}, state.settings, { notifEnabled: true }));
       return;
     }
     Notification.requestPermission().then(function (perm) {
-      state.notifEnabled = perm === 'granted';
-      updateNotifBtn();
+      saveSettings(Object.assign({}, state.settings, { notifEnabled: perm === 'granted' }));
     }).catch(function () {});
+  });
+
+  $('settingsBtn').addEventListener('click', openSettingsModal);
+  $('settingsModalClose').addEventListener('click', function () { $('settingsModal').classList.add('hidden'); });
+  $('settingsModal').addEventListener('click', function (e) {
+    if (e.target === $('settingsModal')) $('settingsModal').classList.add('hidden');
+  });
+
+  $('settingsForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var channelName = $('setChannelName').value.trim().slice(0, 40) || DEFAULT_SETTINGS.channelName;
+    var channelSub = $('setChannelSub').value.trim().slice(0, 80);
+    var defaultTab = $('setDefaultTab').value;
+    var pollSeconds = Number($('setPollSeconds').value) || 15;
+    var showPulse = Boolean($('setShowPulse').checked);
+    var wantNotif = Boolean($('setNotifEnabled').checked);
+
+    function commit(notifOk) {
+      saveSettings({
+        channelName: channelName,
+        channelSub: channelSub,
+        defaultTab: defaultTab,
+        pollSeconds: pollSeconds,
+        showPulse: showPulse,
+        notifEnabled: notifOk
+      });
+      $('setNotifEnabled').checked = state.notifEnabled;
+      $('settingsStatus').textContent = 'Pengaturan disimpan.';
+    }
+
+    if (wantNotif && 'Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().then(function (perm) {
+        commit(perm === 'granted');
+      }).catch(function () { commit(false); });
+    } else {
+      commit(wantNotif && ('Notification' in window) && Notification.permission === 'granted');
+    }
+  });
+
+  $('resetSettingsBtn').addEventListener('click', function () {
+    saveSettings(DEFAULT_SETTINGS);
+    openSettingsModal();
+    $('settingsStatus').textContent = 'Pengaturan dikembalikan ke default.';
   });
 
   $('loadMoreBtn').addEventListener('click', loadOlderMessages);
@@ -803,17 +929,21 @@
     if (e.target === $('taskModal')) $('taskModal').classList.add('hidden');
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') $('taskModal').classList.add('hidden');
+    if (e.key === 'Escape') {
+      $('taskModal').classList.add('hidden');
+      $('settingsModal').classList.add('hidden');
+    }
   });
 
   $('avatarStack').innerHTML = AGENT_ORDER.map(function (id) {
     return '<img src="' + window.AVATARS[id] + '" alt="">';
   }).join('');
 
+  loadSettings();
+  applySettings();
+  restartPolling();
+
   loadData().catch(function (err) {
     showLogin(false, (err && err.message) || 'Gagal menghubungi server.');
   });
-  setInterval(function () {
-    if (state.loaded && !state.loading) loadData().catch(function () {});
-  }, 15000);
 })();
