@@ -1,12 +1,12 @@
 // Shared helpers for Tim Muse web API functions.
 // Secrets live ONLY in server environment variables:
-//   SUPABASE_URL, SUPABASE_ANON_KEY, APP_PIN, SESSION_SECRET
+//   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, APP_PIN, SESSION_SECRET
 const crypto = require('crypto');
 const { EventEmitter } = require('events');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
-const HAS_SUPABASE = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const HAS_SUPABASE = Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
 const ENV_APP_PIN = (process.env.APP_PIN || '').trim();
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 
@@ -22,7 +22,7 @@ const VALID_AGENTS = ['koordinator', 'pengembang', 'riset', 'konten'];
 const RECIPIENTS = ['semua', ...VALID_AGENTS];
 
 if (!HAS_SUPABASE) {
-  console.warn('[Tim Muse] SUPABASE_URL / SUPABASE_ANON_KEY not configured — using in-memory mock hub data.');
+  console.warn('[Tim Muse] SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not configured — using in-memory mock hub data.');
 }
 if (!ENV_APP_PIN) {
   console.warn('[Tim Muse] APP_PIN not configured — first-run PIN setup will be required.');
@@ -408,8 +408,8 @@ async function supa(path, options = {}) {
   const res = await fetch(SUPABASE_URL + path, {
     ...options,
     headers: {
-      apikey: SUPABASE_ANON_KEY,
-      Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
+      apikey: SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: 'Bearer ' + SUPABASE_SERVICE_ROLE_KEY,
       'Content-Type': 'application/json',
       ...(options.headers || {}),
     },
