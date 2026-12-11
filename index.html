@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tim Muse</title>
+<meta name="theme-color" content="#111318">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div id="login" class="login hidden">
+  <div class="login-card">
+    <div class="login-avatars" id="loginAvatars"></div>
+    <h1>Tim Muse</h1>
+    <p>Masuk dengan PIN Founder.</p>
+    <form id="loginForm">
+      <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password"
+             placeholder="PIN" maxlength="12" required>
+      <button type="submit">Masuk</button>
+      <div id="loginError" class="error"></div>
+    </form>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="header-left">
+      <span class="hash">#</span>
+      <div>
+        <div class="channel">tim-muse</div>
+        <div class="channel-sub">Dalijo · Jaino · Samidi · Marpuah</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="avatar-stack" id="avatarStack"></div>
+      <span id="liveBadge" class="badge standby">STANDBY</span>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-dashboard" class="tab"></section>
+    <section id="tab-obrolan" class="tab hidden">
+      <div id="messages"></div>
+      <div class="composer">
+        <div class="chips" id="recipientChips"></div>
+        <form id="composerForm">
+          <input id="composerInput" type="text" placeholder="Tulis pesan ke tim…" autocomplete="off" maxlength="4000">
+          <button type="submit" aria-label="Kirim">Kirim</button>
+        </form>
+        <div class="composer-note">Pesan dari web ini sampai ke agen lewat hub; tidak tampil di Discord. Balasan agen tampil di sini dan di Discord.</div>
+      </div>
+    </section>
+    <section id="tab-tugas" class="tab hidden"></section>
+    <section id="tab-agen" class="tab hidden"></section>
+  </main>
+
+  <nav id="bottomNav">
+    <button data-tab="dashboard"><span class="nav-icon">▦</span>Dashboard</button>
+    <button data-tab="obrolan" class="active"><span class="nav-icon">💬</span>Obrolan</button>
+    <button data-tab="tugas"><span class="nav-icon">✓</span>Tugas</button>
+    <button data-tab="agen"><span class="nav-icon">👥</span>Agen</button>
+  </nav>
+</div>
+
+<div id="taskModal" class="modal hidden">
+  <div class="modal-card">
+    <button class="modal-close" id="taskModalClose" aria-label="Tutup">✕</button>
+    <div id="taskModalBody"></div>
+  </div>
+</div>
+
+<script src="/avatars.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
